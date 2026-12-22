@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Buddy Lab · Task 03 交互课堂</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192c34;--muted:#637581;--line:#dee6e7;--teal:#087b68;--pale:#e3f5ef;--mono:Consolas,"Courier New",monospace}
+body{margin:0;color:var(--ink);background:#f6f8f9;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+button,textarea,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:0;padding:0;border-radius:9px;transition:background .16s,border-color .16s}
+button:hover{background:#edf2f3}button:disabled{cursor:default;opacity:.53}
+:focus-visible{outline:3px solid #edb85d;outline-offset:3px}
+svg{vertical-align:middle;flex:none}
+i{display:inline-flex;align-items:center;font-style:normal}
+code,pre,.mono{font-family:var(--mono)}
+h1,h2,h3,p,pre{margin:0}small,.muted{color:var(--muted)}small{font-size:13px}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
+aside{position:fixed;inset:0 auto 0 0;width:256px;background:#fff;border-right:1px solid var(--line);padding:26px 19px 18px;overflow-y:auto;display:flex;flex-direction:column;z-index:3}
+.brand{font-size:22px;font-weight:750;letter-spacing:-.7px;margin:0 9px 28px;line-height:1.16}.brand small{display:block;letter-spacing:.2px;font-size:12px;font-weight:500;margin-top:4px}
+.progress{margin:0 10px 22px;font-size:14px}.progress span{font-size:13px;color:var(--teal);font-weight:600}
+.track{height:6px;background:#e9eff0;border-radius:3px;margin:11px 0 0}
+#bar{height:100%;border-radius:4px;background:#13a489;transition:width .3s}
+nav h3{font-size:12px;color:var(--muted);margin:11px 10px 7px;font-weight:600;letter-spacing:.6px}
+nav button{padding:10px 10px;width:100%;justify-content:flex-start;gap:11px;text-align:left;font-size:14px;margin:2px 0}
+.num{font:600 12px var(--mono);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;border:1px solid #dae2e5;color:#627681}
+.active{background:var(--pale);color:var(--teal);font-weight:600}.active:hover{background:#d9f1e9}.active .num,.primary{background:var(--teal);border-color:transparent;color:white}.done{color:var(--teal);background:var(--pale);border-color:transparent}
+.foot{margin-top:auto;padding:20px 9px 0}.foot>div{border-top:1px solid var(--line);padding-top:17px;font-size:13px}
+main{margin-left:256px}header{border-bottom:1px solid var(--line);background:white;padding:0 4.5%;height:70px;font-size:14px}
+header .trail{color:var(--muted)}.trail b{color:var(--ink);font-weight:600}
+#clock{font:600 14px var(--mono);padding:9px}#menu,#closeNav{display:none}
+.btn{padding:9px 16px;font-size:14px;font-weight:600;min-height:40px}
+.outline{background:white;border:1px solid #d7e1e3}
+.primary:hover:not(:disabled){background:#066353}
+article{width:91%;max-width:1100px;margin:30px auto 42px}
+.eyebrow{color:var(--teal);font-size:13px;font-weight:650;letter-spacing:.5px}
+h1{font-size:clamp(25px,2.3vw,34px);line-height:1.35;letter-spacing:-.6px;margin:6px 0 8px}
+.intro{color:#526571;margin-bottom:22px;max-width:78ch}
+.panel{border-radius:16px;border:1px solid var(--line);background:white;box-shadow:0 3px 8px #172f3904;overflow:hidden}
+.lab{display:grid;grid-template-columns:1.05fr 1fr;min-height:268px}
+.graph{background-color:#fcfdfd;background-image:radial-gradient(#dfe7e9 .85px,transparent .9px);background-size:15px 15px;padding:18px 22px;display:flex;flex-direction:column;min-width:0}
+.cap{font-size:14px;font-weight:600;gap:8px}.cap>i,.eyebrow>i{color:var(--teal)}
+.tree{flex:1;display:grid;align-content:center;justify-content:center;padding:12px 0 5px;font:600 15px var(--mono)}
+.branch{position:relative;margin-left:21px;padding:13px 0 0 43px}
+.branch:before,.branch:after{content:"";position:absolute;left:0;border-left:2px solid #b8cacc}
+.branch:before{top:0;height:34px;width:38px;border-bottom:2px solid #b8cacc;border-radius:0 0 0 10px}
+.branch:after{top:0;height:100%}.branch:last-child:after{display:none}
+.node{border-radius:9px;display:flex;align-items:center;gap:9px;padding:7px 12px;width:max-content;background:white;border:1px solid #d5dfe1;box-shadow:0 2px 4px #21344308;min-height:43px}
+.node.here{background:#e3f6ef;color:#056957;border-color:#66c1a9}
+.node.hit{box-shadow:0 0 0 3px #f6ba45}
+.tag{font:500 12px "Microsoft YaHei",sans-serif;border-left:1px solid #9bdac9;padding-left:10px;margin-left:3px}
+.term{background:#192735;color:#eef5f8;min-width:0;display:flex;flex-direction:column}
+.termTop{padding:16px 21px;border-bottom:1px solid #ffffff17;font-size:14px;background:#213141}.termTop small{color:#c1ced7;font-size:12px}
+.lights{display:flex;gap:6px}.lights b{height:9px;width:9px;background:#f58477;border-radius:50%}.lights b:nth-child(2){background:#f7c15b}.lights b:last-child{background:#57c69a}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font-size:15px}.term pre{padding:23px 24px 15px}
+.cmd{color:#78e2c3}.arg{color:#ffce84}
+#output{margin:auto 22px 20px;padding-top:14px;border-top:1px dashed #ffffff29;font-size:13px;color:#bbc9d5;white-space:pre-wrap;overflow-wrap:anywhere}
+.quiz{padding:22px 26px;margin-top:20px}
+h2{font-size:19px;line-height:1.45}.en{color:var(--muted);font-size:14px;margin:3px 0 16px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.choice{border:1.5px solid #d8e1e5;justify-content:flex-start;padding:13px 15px;text-align:left;gap:13px;font-size:15px;overflow-wrap:anywhere}
+.choice b{display:grid;place-items:center;width:29px;height:29px;background:#f0f4f6;border-radius:7px;font:600 15px var(--mono);flex:none}
+.choice[aria-pressed=true],.choice:hover:not(:disabled){border-color:var(--teal);background:#f1fbf7}
+.choice[aria-pressed=true] b{background:var(--teal);color:white}
+.choice:disabled{opacity:.76}.choice[aria-pressed=true]:disabled{opacity:1}
+.actions{margin-top:18px}.hint{color:#586b73;font-size:14px;padding:9px 4px}.hint i{color:#b27a1d}
+#feedback:not(:empty),.callout{margin-top:14px;background:#fff6e1;border-radius:10px;padding:13px 16px;font-size:14px}
+#feedback.good,.good{background:var(--pale);color:#115f53}
+textarea,input,select{padding:9px 12px;background:#fff;border-radius:9px;border:1px solid #cedadd;min-width:0;max-width:100%}
+textarea{resize:vertical;width:100%;display:block;margin-top:7px;line-height:1.65}
+#reason{font-size:14px;margin-top:13px}
+.flow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;flex:1;padding:12px 0}
+.flow div{width:90%;padding:10px 12px;border:1px solid #d6e4e5;border-radius:10px;background:white;display:flex;gap:11px;align-items:center;font-size:14px}
+.flow div i{color:var(--teal)}.flow div:first-child{background:#e3f6ef;border-color:#96d4c3}
+.flow>i{color:#8ba2ae}
+#experiment{margin-top:14px}.experiment{padding:18px 22px}.experiment .row{margin-top:12px}.experiment pre{font-size:14px;background:#f2f6f7;padding:12px;border-radius:8px;margin-top:12px}
+#sample{flex:1;min-width:135px}#storage{font-size:12px;margin-top:16px;justify-content:center;color:var(--muted)}
+dialog{border:0;border-radius:18px;padding:25px;width:min(590px,94vw);color:var(--ink);max-height:90dvh}dialog::backdrop,#shade{background:#13283166}
+dialog label{font-weight:600;font-size:14px;margin-top:18px;display:block}dialog p{margin:12px 0;font-size:14px}#log{font-size:14px}#log li{margin:8px 0}
+#shade{display:none} [hidden]{display:none!important}
+@media(min-width:1500px){.lab{min-height:310px}.quiz{padding:27px 32px}article{margin-top:42px}}
+@media(max-width:1120px){aside{width:222px;padding:20px 12px}main{margin-left:222px}article{width:94%}.graph{padding:15px}.branch{padding-left:30px;margin-left:17px}.branch:before{width:26px}.term pre{padding:18px;font-size:14px}.quiz{padding:20px}.choice{font-size:14px}header{padding:0 3%}}
+@media(max-width:940px){aside{transform:translateX(-101%);width:256px}aside.open{transform:none}aside.open+#shade{position:fixed;inset:0;display:block;z-index:2}main{margin:0}#menu,#closeNav{display:inline-flex;padding:6px}#closeNav{margin-left:auto}article{margin-top:20px}.trail span{display:none}}
+@media(max-width:710px){header{height:59px}header .row{gap:4px}header .btn{padding:6px 9px;font-size:13px;min-height:36px}#clock{padding:6px;gap:5px;font-size:13px}.lab,.answers{grid-template-columns:1fr}.answers{gap:9px}.node{padding:5px 9px;min-height:35px}.tree{font-size:14px}.branch{padding-top:9px}.branch:before{height:26px}.graph{padding:12px 16px}.termTop{padding:10px 16px}.term pre{padding:12px 16px}#output{margin:0 16px 12px;padding-top:10px}article{width:92%}.intro{font-size:14px;margin-bottom:14px}.quiz{padding:16px;margin-top:15px}.choice{padding:9px 13px}h2{font-size:17px}.en{margin-bottom:12px}.actions{margin-top:12px}.btn{padding:9px 12px}.trail b{font-size:13px}.tag{font-size:11px}.flow{gap:4px}.flow div{padding:7px 10px;width:100%}}
+@media(max-width:385px){.trail b{display:none}.branch{padding-left:24px;margin-left:12px}.branch:before{width:22px}}
+.intro{max-width:94ch}
+@media(min-width:711px) and (max-height:840px){
+header{height:58px}article{margin-top:17px}.intro{margin-bottom:14px}h1{font-size:27px;margin:4px 0}
+.lab{min-height:240px}.graph{padding:14px 20px}.tree{padding:7px 0 0}.node{min-height:39px;padding:5px 11px}.branch{padding-top:10px}.branch:before{height:29px}
+.quiz{margin-top:14px;padding:16px 22px}.choice{padding:10px 14px}.en{margin-bottom:10px}.actions,#reason{margin-top:10px}
+aside{padding-top:18px}.brand{margin-bottom:18px}.progress{margin-bottom:13px}nav button{padding:8px 10px}.foot{padding-top:12px}.foot>div{padding-top:12px}
+}
+@media(max-width:710px){.actions{flex-wrap:wrap}.quiz{padding:14px}.intro{margin-bottom:10px}.graph{padding:9px 14px}.tree{padding:6px 0 1px}.termTop{padding:7px 14px}.term pre{padding:9px 14px}.en{margin:2px 0 9px}.choice{padding:7px 12px}.answers{gap:7px}#reason{margin-top:9px}.actions{margin-top:9px}}
+</style>
+</head>
+<body>
+<aside id="side">
+<div class="row brand">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#087b68"/><path d="M20 13V8" stroke="white" stroke-width="2"/><circle cx="20" cy="8" r="2.6" fill="#ffce72"/><rect x="6" y="18" width="28" height="8" rx="3" fill="#a3ead9"/><rect x="9" y="12" width="22" height="19" rx="7" fill="white"/><path d="M15 19v3m10-3v3m-7 4q2 2 4 0" stroke="#087b68" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+<div>Buddy Lab<small>mini-workbuddy</small></div><button id="closeNav" aria-label="关闭目录"><i data-i="x"></i></button>
+</div>
+<div class="progress"><div class="row between"><b>Task 03</b><span id="count"></span></div><div class="track"><div id="bar"></div></div></div>
+<nav id="nav" aria-label="学习目录"></nav>
+<div class="foot"><div><div class="row"><i data-i="book"></i><b>课程资料</b></div><div><a style="color:var(--teal)" href="https://datawhalechina.github.io/mini-workbuddy/" target="_blank" rel="noopener noreferrer">Datawhale · mini-workbuddy ↗</a></div></div></div>
+</aside><div id="shade"></div>
+<main>
+<header class="row between">
+<div class="row trail"><button id="menu" aria-label="打开目录"><i data-i="menu"></i></button><span>Task 03</span><span> / </span><b id="chapter"></b></div>
+<div class="row"><button id="clock" title="开始或暂停专注计时"></button><button id="notes" class="outline btn"><i data-i="book"></i>学习笔记</button></div>
+</header>
+<article>
+<div id="topic"></div>
+<section class="lab panel">
+<div class="graph"><div class="cap row between"><div id="label" class="row"></div><small id="visualTag"></small></div><div id="graph" style="display:contents"></div></div>
+<div class="term"><div class="termTop row between"><div class="row"><span class="lights"><b></b><b></b><b></b></span><span id="shell"></span></div><small>模拟环境</small></div>
+<pre id="code"></pre><div id="output" aria-live="polite"></div></div>
+</section>
+<section class="quiz panel">
+<h2 id="question"></h2><p class="en" id="english" lang="en"></p>
+<div id="options" class="answers"></div>
+<div id="feedback" role="status"></div>
+<label for="reason" id="reasonLabel" hidden>我的理由</label>
+<textarea id="reason" rows="1" aria-label="我的理由" placeholder="写一句你的理由（选填，会保存到学习笔记）"></textarea>
+<div class="actions row between"><button id="help" class="hint"><i data-i="bulb"></i>给我一个提示</button><button id="try" class="outline btn" hidden><i data-i="down"></i>动手试一试</button><button id="submit" class="primary btn"></button></div>
+</section>
+<section id="experiment"></section>
+<div id="storage" class="row"></div>
+</article>
+</main>
+<dialog id="journal" aria-label="学习笔记">
+<div class="row between"><h2>Task 03 · 学习笔记</h2><button class="btn" id="close" aria-label="关闭笔记"><i data-i="x"></i></button></div>
+<p class="muted">记录选择和提示使用情况。理由留给你和导师复核，选对一题只代表这次选择正确。</p>
+<details><summary id="summary"></summary><ol id="log"></ol></details>
+<label for="memo">我的收获与疑问</label><textarea rows="5" id="memo" placeholder="我原来以为……&#10;我试了一下……&#10;现在我能解释……"></textarea>
+<label for="preview">打卡草稿 · 仅含已完成的练习和个人笔记</label><textarea rows="7" readonly id="preview"></textarea>
+<p class="muted">笔记保存在当前浏览器中。换设备前请先导出备份，页面不会自动上传你的记录。</p>
+<div class="row between wrap"><small id="noteStatus" role="status"></small><div class="row"><button id="copy" class="btn outline">复制草稿</button><button id="download" class="btn primary"><i data-i="download"></i>导出 .md</button></div></div>
+</dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const icons={
+x:'M6 6l12 12M18 6L6 18',menu:'M3 5h18M3 12h18M3 19h18',
+calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18',
+book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6v15',
+play:'M7 4l13 8-13 8z',pause:'M8 5v14M16 5v14',check:'M5 12l4 4L19 6',
+arrow:'M4 12h16m-6-6 6 6-6 6',down:'M12 3v17m-5-5 5 5 5-5',
+bulb:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4',
+folder:'M3 6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2z',
+file:'M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h5',
+save:'M4 4h13l4 4v13H3V4zM8 4v6h8V4M8 21v-7h8v7',
+download:'M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6',
+flow:'M3 4h7v6H3zM14 14h7v6h-7zM10 7h7v7M3 16h7m-4-3 4 3-4 3',
+tool:'M8 5 2 12l6 7m8-14 6 7-6 7M14 3l-4 18',
+};
+function icon(key,size=18){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[key]+'"/></svg>'}
+document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
+
+const units=[
+{short:"当前目录",title:"两份 README，读到哪一份？",min:8,section:"前置练习",
+intro:"两个文件夹各有一份 README.md。先找出终端的当前目录（Current Directory），再预测命令会读到哪一份。",
+q:"这条命令会读取哪个文件？",en:"Which README will PowerShell read, and why?",
+a:["F:\\club\\README.md","F:\\club\\practice\\README.md"],correct:1,
+hint:"看命令提示符中 > 左边的位置。",why:"点号 . 代表当前目录。命令从 practice 直接定位 README.md，前面没有返回上一级的 ..。",out:"已读取 F:\\club\\practice\\README.md"},
+{short:"相对路径",title:"这条命令能读到笔记吗？",min:10,section:"§ 5.2",
+intro:"Buddy 的本地工作区（LocalWorkspace）设在 F:\\study。对照文件树，预测命令执行后会发生什么。",
+q:"执行这条命令，结果会是什么？",en:"What happens when Buddy runs this command, and why?",
+a:["成功读取 math 文件夹中的 notes.md","报错，找不到文件"],correct:1,
+hint:"试着把 . 换成左边标出的当前目录，再逐层核对路径。",why:"相对路径（Relative Path）从当前位置开始。这里查找的是 F:\\study\\notes.md。要读到文件，路径中还需要 math 这一层。",out:"找不到 F:\\study\\notes.md\n目标文件位于 F:\\study\\math\\notes.md"},
+{short:"工作区的边界",title:"换了工作目录，就能限制访问吗？",min:10,section:"§ 5.1–5.3",
+intro:"智能体（Agent）拿到工具和环境说明后，在指定目录启动命令行。假设电脑允许读取练习目录外的一份公开资料。",
+steps:["工作目录（workdir） · F:\\study","命令行（PowerShell）","目标文件 · F:\\public\\list.txt"],
+code:'async with LocalWorkspace(\n    workdir="F:/study"\n) as ws:\n    tools = await ws.list_tools()\n    info = await ws.get_instructions()',
+q:"只设置 workdir，能保证拦住这次读取吗？",en:"Does setting workdir alone guarantee isolation?",
+a:["不能，命令仍有可能访问公开资料","能，所有访问都限制在 study 内"],correct:0,
+hint:"把命令行的启动位置和电脑允许访问的范围分开想。",why:"本地工作区设定命令行的起点。隔离（Isolation）需要额外的环境限制。把环境说明加入系统提示词（System Prompt）可以指导模型，权限检查（Permission Check）则决定是否放行操作。",out:"起点  F:\\study\n目标  F:\\public\\list.txt\n仅靠 workdir 无法保证拦截。"},
+{short:"先读后写",title:"只改一行，怎样保住其他内容？",min:15,section:"§ 5.4–5.6",
+intro:"已有的配置文件（Configuration File）里保存着科目和目标分数。Buddy 还没读过它，就想用写入工具（Write）把目标分数改为 95。",
+steps:["文件 · F:\\study\\goal.txt","第 1 行 · subject=数学","第 2 行 · score=90"],
+code:'Write(\n    file_path="F:/study/goal.txt",\n    content="score=95"\n)',
+q:"按本章工具的规则，第一次写入会怎样？",en:"What happens if Write targets an existing file before Read?",
+a:["直接覆盖，文件只剩 score=95","拒绝覆盖，提醒先读取已有文件"],correct:1,
+hint:"如果直接拿右边的内容替换整个文件，左边哪条信息会消失？",why:"先读后写（Read Before Write）让工具在覆盖已有文件前检查读取记录。读完再用编辑工具（Edit）只替换分数。新建文件没有旧内容，这条检查不要求预读。",out:"写入被拒绝 · 原文件保留\n请先用 Read 读取已有文件。"},
+{short:"把函数变成工具",title:"怎样让 Buddy 调用词频统计？",min:15,section:"§ 6.0–6.2",
+intro:"我们想反复统计笔记里的高频词。这个函数（Function）只计算并返回文字，不会修改文件，也无需报告进度。",
+steps:["输入 · study math study","词频统计 · word_frequency","输出 · study × 2，math × 1"],
+code:'def word_frequency(\n    text: str, top_n: int = 5\n) -> str:\n    """统计出现次数最多的词。"""\n    ...',
+q:"已有普通函数，哪种接入方式更简洁？",en:"Which approach reuses this function with less setup?",
+a:["用函数工具（FunctionTool）包装","继承工具基类（ToolBase）重写"],correct:0,
+hint:"想一想，当前需求是否需要自己管理执行进度或复杂权限。",why:"FunctionTool 可以从类型注解（Type Hint）和文档字符串（Docstring）提取参数说明。只有确实不修改外部状态时，才适合标记为只读（Read-only）。",out:"tool = FunctionTool(word_frequency,\n    is_read_only=True)\n默认返回前 5 项。"},
+{short:"参数校验",title:"报告缺少标题，还能继续吗？",min:7,section:"§ 6.3.1",
+intro:"用数据校验库（Pydantic）给报告工具定义输入。右边是参数规则，左边是这次实际传入的内容。",
+steps:["输入 · ReportInput","sections = [\"进展\", \"计划\"]","未提供其他字段"],
+code:'class ReportInput(BaseModel):\n    topic: str\n    sections: list[str]\n    style: str = "markdown"',
+q:"哪一个参数需要补上才能通过校验？",en:"Which missing field is required by this model?",
+a:["style（格式）","topic（标题）"],correct:1,
+hint:"对比两行定义，找找谁有等号和默认值。",why:"topic 没有默认值（Default Value），必须传入。style 未传时自动使用 markdown。必填只检查是否提供，若还想排除空字符串，需要额外的长度约束。",out:"校验未通过 · 缺少 topic\n补上 topic 后，style 默认是 markdown。"},
+{short:"分步生成报告",title:"看到进度，就算生成完了吗？",min:8,section:"§ 6.3.2–6.3.3",
+intro:"报告工具继承 ToolBase，在异步生成器（Async Generator）中用 yield 逐次返回结果块（ToolChunk）。这里只展示两个结果块的关键字段。",
+steps:["调用 · build_report","第 1 块 · 正在生成两个章节…","第 2 块 · 报告正文"],
+code:'async def call(self, **kwargs):\n    yield ToolChunk(state="running",\n        is_last=False, content=progress)\n    yield ToolChunk(state="success",\n        is_last=True, content=report)',
+q:"界面收到第一个结果块时应该做什么？",en:"How should the interface handle the first chunk?",
+a:["显示进度，继续等待后续内容","立刻结束，把进度当作完整报告"],correct:0,
+hint:"观察两个结果块的 is_last，想想 last 这个词的意思。",why:"第一块表示仍在运行。第二块的 is_last=True 表示本次输出结束，state 则说明是否成功。工具类也需要实现权限检查方法 check_permissions。",out:"running  → 更新进度\nsuccess  → 显示报告，并结束等待"},
+{short:"注册与调用",title:"怎样确认 Buddy 真用了工具？",min:7,section:"§ 6.4–6.7",
+intro:"单独测试通过后，把报告工具放进工具集（Toolkit）并交给智能体。现在，Buddy 回复说报告已经完成。",
+steps:["注册 · ReportBuilder()","请求 · 生成学习报告","回复 · 报告已经完成"],
+code:'tools = Toolkit(tools=[ReportBuilder()])\nagent = Agent(\n    name="Buddy", model=model,\n    toolkit=tools\n)\n# 回看 agent.state.context',
+q:"哪项证据能验证本轮确实调用并成功返回？",en:"Which evidence verifies a successful tool call?",
+a:["助手说「我刚刚生成了报告」","同一次调用的请求和成功结果记录"],correct:1,
+hint:"助手能直接写一段话。有什么证据属于工具本身的执行过程？",why:"查看本轮上下文（Context），按调用标识（Call ID）匹配工具请求与返回结果。注册只代表工具可用。生成报告文本与把它写入文件也是两个不同的动作。",out:"模拟记录 · 调用编号 07\n请求  build_report\n返回  success · 已生成报告文本"}
+];
+const key="mini-workbuddy.task03.public.v1";
+let s={at:0,done:[],hint:[],attempts:[],reason:[],memo:"",seconds:0,experiments:[]};
+let persistent=true;
+try{Object.assign(s,JSON.parse(localStorage.getItem(key)||"{}"))}catch{persistent=false}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(s))}catch{persistent=false}
+ $("storage").innerHTML=icon("save",15)+(persistent?"进度保存在本机浏览器 · 仅模拟文件操作":"浏览器存储不可用 · 离开前请导出笔记");
+}
+let selected=null;
+const pad=n=>String(n).padStart(2,"0");
+const status=i=>s.done[i]?(s.hint[i]?"提示后完成":"未用提示选对"):(s.hint[i]?"已看提示":"未完成");
+function nav(){
+ const count=s.done.filter(Boolean).length;
+ $("count").textContent=count+" / "+units.length+" 已完成";$("bar").style.width=count/units.length*100+"%";
+ $("nav").innerHTML=units.map((u,i)=>(i===0?"<h3>第 5 章　工作区</h3>":i===4?"<h3>第 6 章　自定义工具</h3>":"")+
+ '<button data-n="'+i+'" title="'+status(i)+'" '+(i===s.at?'class="active" aria-current="step"':'')+'><span class="num '+(s.done[i]?'done':'')+'">'+(s.done[i]?icon("check",16):pad(i+1))+"</span>"+u.short+"</button>").join("")+
+ '<h3>学习收尾</h3><button id="review"><span class="num">'+icon("book",15)+'</span>整理打卡笔记</button>';
+ $("nav").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>go(+b.dataset.n));
+ $("review").onclick=showNotes;
+}
+function node(name,folder=false,current=false,id=""){
+ const folderIcon='<svg width="24" height="21" viewBox="0 0 26 22"><path fill="#dc912e" d="M1 4Q1 2 3 2h7l3 3h10q2 0 2 2v11q0 2-2 2H3q-2 0-2-2z"/><rect x="1" y="7" width="24" height="13" rx="2" fill="#fac55c"/></svg>';
+ const fileIcon='<svg width="22" height="23" viewBox="0 0 22 24"><path fill="#e6efff" stroke="#6386c7" stroke-width="1.5" d="M4 2h9l5 5v15H4z"/><path stroke="#6386c7" stroke-width="1.5" fill="none" d="M13 2v6h5M7 12h8m-8 4h6"/></svg>';
+ return '<div '+(id?'id="'+id+'"':'')+' class="node '+(current?'here':'')+'">'+(folder?folderIcon:fileIcon)+name+(current?'<span class="tag">当前目录</span>':'')+'</div>';
+}
+const branch=inside=>'<div class="branch">'+inside+'</div>';
+function tree(math=false,hit=""){
+ $("graph").innerHTML='<div class="tree">'+(s.at===0?
+ node("F:\\club",true)+branch(node("README.md"))+branch(node("practice",true,true)+branch(node("README.md"))):
+ node("F:\\study",true,!math)+branch(node("English.md",false,false,"englishFile"))+branch(node("math",true,math)+branch(node("notes.md",false,false,"mathFile"))))+'</div>';
+ if(hit)$(hit).classList.add("hit");
+}
+function command(cwd,path){
+ $("code").innerHTML='<span class="cmd">PS '+cwd+'&gt;</span> Get-Content <span class="arg">'+path+'</span>';
+}
+function visual(){
+ let i=s.at,u=units[i];
+ $("label").innerHTML=icon(i<2?"folder":"flow")+(i<2?"文件树":"场景拆解");
+ $("visualTag").textContent=i<2?"File Explorer":"Step by step";
+ $("shell").textContent=i<2?"PowerShell":i===3?"Write · 调用示意":"Python · 代码节选";
+ if(i<2){tree();command(i?"F:\\study":"F:\\club\\practice",i?".\\notes.md":".\\README.md")}
+ else{
+ $("graph").innerHTML='<div class="flow">'+u.steps.map((v,k)=>'<div><i>'+icon(["folder","tool","file"][k])+'</i>'+v+'</div>').join('<i>'+icon("down",15)+'</i>')+'</div>';
+ $("code").textContent=u.code;
+ }
+ $("output").textContent=s.done[i]?u.out:"等待你的预测 · 答对后显示模拟结果";
+}
+function go(i){s.at=i;closeNav();render();window.scrollTo(0,0)}
+function render(){
+ const i=s.at,u=units[i],done=s.done[i];
+ selected=done?u.correct:null;
+ nav();visual();
+ $("chapter").textContent=i<4?"第 5 章 · 工作区":"第 6 章 · 自定义工具";
+ $("topic").innerHTML='<div class="eyebrow row">练习 '+pad(i+1)+'　/　'+u.section+'　·　约 '+u.min+' 分钟</div><h1>'+u.title+'</h1><p class="intro">'+u.intro+'</p>';
+ $("question").textContent=u.q;$("english").textContent=u.en;
+ $("options").innerHTML=u.a.map((a,k)=>'<button class="choice" aria-pressed="'+(k===selected)+'" '+(done?'disabled':'')+'><b>'+"AB"[k]+'</b>'+a+'</button>').join("");
+ [...$("options").children].forEach((b,k)=>b.onclick=()=>{
+ selected=k;[...$("options").children].forEach((el,j)=>el.setAttribute("aria-pressed",j===k));$("submit").disabled=false;
+ });
+ $("reason").value=s.reason[i]||"";
+ $("help").hidden=!!done;
+ $("feedback").className=done?"good":"";
+ $("feedback").textContent=done?status(i)+" · "+u.why:s.hint[i]?"提示 · "+u.hint:"";
+ $("submit").disabled=!done;
+ $("submit").innerHTML=(done?(i===units.length-1?"整理笔记":"下一题"):"验证答案")+icon("arrow");
+ $("submit").style.marginLeft="auto";
+ $("experiment").replaceChildren();
+ if(done)experiment(i);
+ $("try").hidden=!$("experiment").childElementCount;
+ save();
+}
+$("try").onclick=()=>$("experiment").scrollIntoView({block:"center"});
+$("reason").oninput=e=>{s.reason[s.at]=e.target.value;save()};
+function hint(wrong){
+ s.hint[s.at]=true;
+ $("feedback").textContent=(wrong?"再想一想 · ":"提示 · ")+units[s.at].hint;
+ save();
+}
+$("help").onclick=()=>hint(false);
+$("submit").onclick=()=>{
+ const i=s.at;
+ if(s.done[i])return i===units.length-1?showNotes():go(i+1);
+ if(selected===null)return;
+ s.attempts[i]=(s.attempts[i]||0)+1;
+ if(selected!==units[i].correct){hint(true);return}
+ s.done[i]=true;render();
+ $("submit").scrollIntoView({block:"nearest"});
+};
+
+function experiment(i){
+ function box(title,controls){
+ $("experiment").innerHTML='<div class="experiment panel"><div class="cap row">'+icon("tool")+title+'</div><div class="row wrap">'+controls+'</div><pre id="result" aria-live="polite">试一试，观察这里的变化。</pre></div>';
+ }
+ function record(line){$("result").textContent=line;s.experiments[i]=line;save()}
+ if(i===1){
+ box("路径实验 · 改变起点或路径，对照上面的文件树",
+ '<select id="cwd" aria-label="起点"><option>F:\\study</option><option>F:\\study\\math</option></select><select id="path" aria-label="路径"><option>.\\notes.md</option><option>.\\math\\notes.md</option><option>..\\English.md</option><option>.\\English.md</option><option>F:\\study\\math\\notes.md</option></select><button class="btn primary" id="run">模拟读取</button>');
+ $("run").onclick=()=>{
+ const cwd=$("cwd").value,p=$("path").value,parts=p.startsWith("F:")?[]:cwd.split("\\").slice(1);
+ for(const part of p.split("\\")){if(part==="..")parts.pop();else if(part!=="."&&part!=="F:")parts.push(part)}
+ const target="F:\\"+parts.join("\\");
+ const hit=target==="F:\\study\\math\\notes.md"?"mathFile":target==="F:\\study\\English.md"?"englishFile":"";
+ tree($("cwd").selectedIndex===1,hit);command(cwd,p);
+ const line=(hit?"读取成功":"图中没有这个文件")+" · "+target;
+ $("output").textContent=line;record(cwd+" > Get-Content "+p+"\n"+line);
+ };
+ }else if(i===3){
+ box("先读后写 · 操作练习副本",'<button id="edit" class="btn outline">Edit · 修改分数</button><button id="read" class="btn outline">Read · 读取</button><button id="reset" class="btn outline">重置副本</button>');
+ let read=false,score=90;
+ $("edit").onclick=()=>{if(!read)return record("拒绝修改 · 还没有读过这份已有文件。");score=95;record("修改后\nsubject=数学\nscore=95")};
+ $("read").onclick=()=>{read=true;record("读取成功\nsubject=数学\nscore="+score)};
+ $("reset").onclick=()=>{read=false;score=90;$("result").textContent="练习副本已重置。"};
+ }else if(i===4){
+ box("词频实验 · 用空格分词，忽略大小写",'<input id="sample" aria-label="词频输入" maxlength="400" value="study math study AI AI AI"><select id="limit" aria-label="返回数量"><option value="1">前 1 项</option><option value="3" selected>前 3 项</option><option value="5">前 5 项</option></select><button id="calc" class="btn primary">统计</button>');
+ $("calc").onclick=()=>{
+ const counts=new Map();
+ for(const w of $("sample").value.trim().toLowerCase().split(/\s+/).filter(Boolean))counts.set(w,(counts.get(w)||0)+1);
+ record([...counts].sort((a,b)=>b[1]-a[1]).slice(0,+$("limit").value).map(([k,v])=>k+" × "+v).join("\n")||"先输入一些词。");
+ };
+ }else if(i===5||i===6){
+ box("报告实验 · 选择格式，观察分块返回",'<input id="sample" placeholder="报告标题" aria-label="报告标题" value="我的学习周报" maxlength="80"><select id="style" aria-label="报告格式"><option>markdown</option><option>plain</option></select><button class="btn primary" id="build">生成提纲</button>');
+ $("build").onclick=()=>{
+ const button=$("build"),topic=$("sample").value.trim(),md=$("style").value==="markdown";
+ if(!topic)return record("本练习额外要求标题非空，请填写标题。");
+ button.disabled=true;$("result").textContent="running · 正在生成两个章节…";
+ setTimeout(()=>{if(!button.isConnected)return;button.disabled=false;
+ record("success · 提纲已生成\n"+(md?"# ":"")+topic+"\n"+(md?"## ":"")+"1. 进展\n"+(md?"## ":"")+"2. 计划");},900);
+ };
+ }
+}
+function preview(){
+ const rows=units.flatMap((u,i)=>s.done[i]?["## "+pad(i+1)+" "+u.short+"（"+status(i)+"）\n"+u.q+"\n我的选择："+u.a[u.correct]+
+ (s.reason[i]?.trim()?"\n我的理由："+s.reason[i]:"")+"\n课堂讲解："+u.why+(s.experiments[i]?"\n最近一次模拟结果\n    "+s.experiments[i].replaceAll("\n","\n    "):"")]:[]);
+ $("preview").value=["# mini-workbuddy · Task 03 学习笔记","第 5–6 章 · 交互练习 "+rows.length+" / "+units.length+"。以下实验为本地模拟，选择记录和个人解释分开保存。",...rows,"## 我的收获与疑问",s.memo.trim()||"（待补充）","课程来源 https://datawhalechina.github.io/mini-workbuddy/"].join("\n\n");
+}
+function showNotes(){
+ closeNav();$("memo").value=s.memo;$("noteStatus").textContent="";
+ $("summary").textContent="查看学习记录 · "+$("count").textContent;
+ $("log").innerHTML=units.map((u,i)=>'<li>'+u.short+' · '+status(i)+(s.attempts[i]?'（尝试 '+s.attempts[i]+' 次）':'')+'</li>').join("");
+ preview();$("journal").showModal();
+}
+$("notes").onclick=showNotes;
+$("memo").oninput=()=>{s.memo=$("memo").value;save();preview();$("noteStatus").textContent=persistent?"已保存在本机":"请导出备份"};
+$("close").onclick=()=>$("journal").close();
+$("copy").onclick=async()=>{
+ try{await navigator.clipboard.writeText($("preview").value);$("noteStatus").textContent="已复制"}
+ catch{$("preview").select();$("noteStatus").textContent=document.execCommand("copy")?"已复制":"已选中，请按 Ctrl+C"}
+};
+$("download").onclick=()=>{
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("preview").value],{type:"text/markdown;charset=utf-8"}));
+ a.download="mini-workbuddy-Task03.md";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$("noteStatus").textContent="已请求下载";
+};
+$("menu").onclick=()=>$("side").classList.add("open");
+function closeNav(){$("side").classList.remove("open")}
+$("closeNav").onclick=$("shade").onclick=closeNav;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeNav()});
+let start=null;
+function elapsed(){return s.seconds+(start===null?0:Math.floor((Date.now()-start)/1000))}
+function tick(){
+ const left=Math.max(0,95*60-elapsed());
+ if(left===0&&start!==null){s.seconds=95*60;start=null;save()}
+ $("clock").innerHTML=icon(start===null?"play":"pause",15)+pad(Math.floor(left/60))+":"+pad(left%60);
+ $("clock").title=start!==null?"暂停计时":left?"开始计时 · 95 分钟含整理笔记":"重新开始 95 分钟计时";
+ $("clock").setAttribute("aria-label",$("clock").title);
+}
+function pause(){s.seconds=elapsed();start=null;save();tick()}
+$("clock").onclick=()=>{if(start!==null)return pause();if(s.seconds>=5700)s.seconds=0;start=Date.now();tick()};
+window.addEventListener("pagehide",pause);
+render();tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
